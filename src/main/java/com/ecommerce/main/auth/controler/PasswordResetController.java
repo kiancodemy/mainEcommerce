@@ -19,7 +19,7 @@ public class PasswordResetController {
     private final PasswordResetServiceImpl passwordResetService;
 
 
-    @PostMapping("forgetPassword")
+    @PostMapping("/forgetPassword")
     @Operation(summary = "forget the password ")
     public ResponseEntity<ApiResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest forgotPasswordRequest) {
         passwordResetService.forgotPassword(forgotPasswordRequest.email());
@@ -28,7 +28,7 @@ public class PasswordResetController {
     }
 
 
-    @PostMapping("resetPassword")
+    @PostMapping("/resetPassword")
     @Operation(summary = "reset the password after receiving email that sends the code ")
     public ResponseEntity<ApiResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest resetPasswordRequest) {
 

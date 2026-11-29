@@ -6,6 +6,10 @@ import jakarta.validation.constraints.Size;
 
 
 public record SignupRequest(
+        @NotBlank(message = "نام را وارد کنید")
+        String name,
+        @NotBlank(message = "نام خانوادگی را وارد کنید")
+        String lastname,
 
         @NotBlank(message = "ایمیل را وارد کنید")
         @Email(message = "فرمت ایمیل صحیح نیست")

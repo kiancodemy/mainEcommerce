@@ -1,6 +1,7 @@
 package com.ecommerce.main.book.controller;
 
 import com.ecommerce.main.book.dto.AdminBookResponse;
+import com.ecommerce.main.book.dto.BookResponse;
 import com.ecommerce.main.book.dto.CreateBookRequest;
 import com.ecommerce.main.book.dto.UpdateBookRequest;
 import com.ecommerce.main.book.entity.Book;
@@ -19,7 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/api/v1/admin/books")
+@RequestMapping("api/v1/admin/books")
 @Tag(name="admin book controller")
 @PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
@@ -42,9 +43,9 @@ public class AdminBookController {
     @Operation(summary = "update book")
     public ResponseEntity<ApiResponse> updateBook(@Valid @RequestBody UpdateBookRequest request) {
         Book book = bookService.updateBook(request);
-        AdminBookResponse adminResponse = bookMapper.toAdminResponse(book);
+        BookResponse bookResponse = bookMapper.toBookResponse(book);
 
-        return ResponseEntity.ok().body(new ApiResponse("محصول به روز رسانی شد ایجاد شد", adminResponse));
+        return ResponseEntity.ok().body(new ApiResponse("محصول به روز رسانی شد ایجاد شد",bookResponse));
 
     }
 
@@ -55,4 +56,7 @@ public class AdminBookController {
         String url = bookService.uploadImage(file, id);
         return ResponseEntity.ok().body(new ApiResponse("با موفقیت ذخیره شد", url));
     }
+
+
+
 }

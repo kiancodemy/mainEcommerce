@@ -2,11 +2,13 @@ package com.ecommerce.main.order.service.impl;
 
 import com.ecommerce.main.address.entity.Address;
 import com.ecommerce.main.address.respositroy.AddressRepository;
+import com.ecommerce.main.book.dto.PageResponse;
 import com.ecommerce.main.book.entity.Book;
 import com.ecommerce.main.book.repository.BookRepository;
 import com.ecommerce.main.cart.entity.Cart;
 import com.ecommerce.main.cart.repositroy.CartRepositroy;
 import com.ecommerce.main.common.exception.*;
+import com.ecommerce.main.order.dto.AllOrderStatus;
 import com.ecommerce.main.order.dto.OrderResponse;
 import com.ecommerce.main.order.entity.Order;
 import com.ecommerce.main.order.entity.OrderItem;
@@ -15,6 +17,10 @@ import com.ecommerce.main.order.mapper.OrderMapper;
 import com.ecommerce.main.order.repository.OrderRepository;
 import com.ecommerce.main.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -85,6 +91,12 @@ public class OrderServiceImpl implements OrderService {
         return mapper.toResponse(order);
     }
 
+    /// fiND all order status  and their total number of each example :[{status:paid,count:12}]///
+    @Override
+    public List<AllOrderStatus> findStatus() {
+        return orderRepository.findAllOrderStatus();
+    }
+
     @Override
     public OrderResponse cancel(Long userId, Long id) {
         Order order = getOrder(userId, id);
@@ -127,7 +139,15 @@ public class OrderServiceImpl implements OrderService {
 
         byIdLocked.setStock(byIdLocked.getStock() + orderItem.getQuantity());
         bookRepository.save(byIdLocked);
+    }
+    @Transactional(readOnly = true)
+    public PageResponse getAllAdminOrders(int page,String search,String status){
 
-
+        ///page number  should not be negative ///
+        int PageNumber=Math.max(page,0);
+        Sort sort=Sort.by(Sort.Direction.DESC,"createdAt");
+        Specification<Order> speac=Specification.allOf(OrderSpecification.status(status),OrderSpecification.titleContains(search));
+        Page<Order> orders=orderRepository.findAll(speac, PageRequest.of(PageNumber,8,sort));
+        return  PageResponse.from(orders.map(order -> mapper.toResponse(order)));
     }
 }

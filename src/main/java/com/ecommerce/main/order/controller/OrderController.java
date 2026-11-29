@@ -1,6 +1,7 @@
 package com.ecommerce.main.order.controller;
 
 import com.ecommerce.main.common.dto.ApiResponse;
+import com.ecommerce.main.order.dto.AllOrderStatus;
 import com.ecommerce.main.order.dto.OrderResponse;
 import com.ecommerce.main.order.service.impl.OrderServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +21,7 @@ import java.util.List;
 public class OrderController {
     private final OrderServiceImpl orderService;
 
+
     @PostMapping("/{addressId}")
     @Operation(summary = "create new order")
     public ResponseEntity<ApiResponse> creatNewOrder(@AuthenticationPrincipal(expression = "id") Long userId, @PathVariable Long addressId) {
@@ -27,6 +29,12 @@ public class OrderController {
         return ResponseEntity.ok().body(new ApiResponse("موفقیت امیز بود", orderResponse));
     }
 
+    @GetMapping("/status")
+    @Operation(summary = "find order status")
+    public ResponseEntity<ApiResponse> findOrderStatus() {
+        List<AllOrderStatus> status = orderService.findStatus();
+        return ResponseEntity.ok().body(new ApiResponse("موفقیت امیز بود", status));
+    }
 
     @GetMapping("/{id}")
     @Operation(summary = "get order by its id")
@@ -49,5 +57,7 @@ public class OrderController {
 
         return ResponseEntity.ok().body(new ApiResponse("سقارش کنسل شد", order));
     }
+
+
 
 }

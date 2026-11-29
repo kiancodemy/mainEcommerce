@@ -36,11 +36,13 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Override
     @Transactional
     public AuthResponse verifyRefreshToken(String refreshToken) {
+        log.info("refresh token is "+refreshToken);
         RefreshToken refreshToken1 = refreshTokenRepository.findByToken(refreshToken).orElseThrow(RefreshTokenNotFound::new);
 
         if (!ifRefreshTokenExpired(refreshToken1) && !ifRefreshTokenRevoked(refreshToken1)) {
             String renewedToken = renewToken(refreshToken1);
             String jwtToken = jwtService.generateToken(new CustomUserDetails(refreshToken1.getUser()));
+
 
             return new AuthResponse(jwtToken, generateRefreshTokenCookie(renewedToken));
         } else if (refreshToken1.isRevoked()) {

@@ -4,7 +4,7 @@ import com.ecommerce.main.book.enums.Languages;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
-
+//// updated request from client ////
 public record UpdateBookRequest(
         @NotNull(message = "شناسه کتاب الزامی است")
         Long id,

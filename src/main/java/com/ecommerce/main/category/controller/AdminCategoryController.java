@@ -21,7 +21,7 @@ import java.util.List;
 @RequestMapping("api/v1/admin/categories")
 @RequiredArgsConstructor
 @Tag(name="admin category controller")
-@PreAuthorize("hasAnyRole('ADMIN','USER')")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminCategoryController {
     private final CategoryServiceImpl categoryService;
 

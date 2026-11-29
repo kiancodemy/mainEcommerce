@@ -32,13 +32,13 @@ spring:
 
 app:
   upload-dir: uploads
-  public-url: ${PUBLIC_URL:localhost:9091/}
+  public-url: ${PUBLIC_URL:http://localhost:9091}
   cors:
     allowed-origin: ${APP_CORS_ALLOWED_ORIGIN:*}
 
   mail:
     from: no-reply@ecommercewebsite
-    base-url: ${APP_BASE_URL:https://ecommercewebsite.ir}
+    base-url: ${APP_BASE_URL:http://localhost:5173}
 
 zarinpal:
   merchant-id: ${MERCHANT_ID:a1b2c3d4-e5f6-7890-abcd-ef1234567890}

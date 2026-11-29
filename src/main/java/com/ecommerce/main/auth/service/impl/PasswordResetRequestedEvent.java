@@ -19,6 +19,6 @@ public class PasswordResetRequestedEvent {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onResetRequest(ResetPasswordListener event) {
-        smtpEmailService.sendPasswordResetEmail(event.email(), baseUrl + "/reset-password?token=" + event.token());
+        smtpEmailService.sendPasswordResetEmail(event.email(), baseUrl + "/resetpassword?token=" + event.token());
     }
 }

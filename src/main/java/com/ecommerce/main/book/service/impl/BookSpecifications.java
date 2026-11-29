@@ -7,58 +7,56 @@ import java.math.BigDecimal;
 
 
 public final class BookSpecifications {
-
-    private BookSpecifications() {}
-
-    public static Specification<Book> isActive() {
-        return (root, query, cb) -> cb.isTrue(root.get("active"));
-    }
-
-    public static Specification<Book> hasCategory(Long categoryId) {
-        if (categoryId == null) return null;                     // null = no filter
-        return (root, query, cb) -> cb.equal(root.get("category").get("id"), categoryId);
-    }
-    public static Specification<Book> hasSubCategory(Long subcategoryId) {
-        if (subcategoryId == null) return null;                     // null = no filter
-        return (root, query, cb) -> cb.equal(root.get("subCategory").get("id"),subcategoryId);
+    public static Specification<Book> pages(Integer pages) {
+        return (root, query, cb) ->
+                (pages == null)
+                        ? cb.conjunction()
+                        :  cb.lessThanOrEqualTo(root.get("pages"),pages);
     }
 
 
-    /*public static Specification<Book> hasAuthor(Long authorId) {
-        if (authorId == null) return null;
-        return (root, query, cb) -> {
-            Join<Book, Author> authors = root.join("authors");
-            query.distinct(true);                                // a join can repeat rows
-            return cb.equal(authors.get("id"), authorId);
-        };
-    }*/
+    public static Specification<Book> isActive(Boolean active) {
+        return (root, query, cb) ->
+                (active == null)
+                        ? cb.conjunction()
+                        : (active ? cb.isTrue(root.get("status")) : cb.isFalse(root.get("status")));
+    }
+
+    public static Specification<Book> hasCategory(String categoryName) {
+                          // null = no filter
+        return (root, query, cb) ->  (categoryName == null)  ? cb.conjunction():  cb.equal(root.get("category").get("name"),  categoryName);
+    }
+    public static Specification<Book> hasSubCategory(String subcategoryName) {
+                 // null = no filter
+        return (root, query, cb) ->(subcategoryName== null)? cb.conjunction(): cb.equal(root.get("subCategory").get("name"),subcategoryName);
+    }
 
     public static Specification<Book> priceAtLeast(BigDecimal min) {
-        if (min == null) return null;
-        return (root, query, cb) -> cb.greaterThanOrEqualTo(root.get("price"), min);
+
+        return (root, query, cb) ->(min == null)?cb.conjunction(): cb.greaterThanOrEqualTo(root.get("price"), min);
     }
 
     public static Specification<Book> priceAtMost(BigDecimal max) {
-        if (max == null) return null;
-        return (root, query, cb) -> cb.lessThanOrEqualTo(root.get("price"), max);
+
+        return (root, query, cb) ->(max == null)?cb.conjunction(): cb.lessThanOrEqualTo(root.get("price"), max);
     }
 
     public static Specification<Book> titleContains(String text) {
-        if (text == null || text.isBlank()) return null;
-        String escaped = text.trim().toLowerCase()
-                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return (root, query, cb) ->
+
+        String escaped =text!=null? text.trim().toLowerCase()
+                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_"):null;
+        return (root, query, cb) ->(text == null || text.isBlank())?cb.conjunction():
                 cb.like(cb.lower(root.get("title")), "%" + escaped + "%", '\\');
     }
 
     public static Specification<Book> inStock(Boolean inStock) {
-        if (inStock == null || !inStock) return null;
-        return (root, query, cb) -> cb.greaterThan(root.get("stock"), 0);
+
+        return (root, query, cb) ->(inStock == null)?cb.conjunction():(inStock?cb.greaterThan(root.get("stock"), 0):cb.equal(root.get("stock"),0)) ;
     }
 
     public static Specification<Book> hasLanguage(String language) {
-        if (language == null || language.isBlank()) return null;
-        return (root, query, cb) -> cb.equal(root.get("language"), language);
+
+        return (root, query, cb) ->(language == null || language.isBlank()) ?cb.conjunction(): cb.equal(root.get("language"), language);
     }
 
 

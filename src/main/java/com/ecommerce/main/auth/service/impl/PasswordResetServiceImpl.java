@@ -5,6 +5,7 @@ import com.ecommerce.main.auth.dto.ResetPasswordListener;
 import com.ecommerce.main.auth.entity.PasswordResetToken;
 import com.ecommerce.main.auth.repository.PasswordResetTokenRepositoy;
 import com.ecommerce.main.auth.service.PasswordResetService;
+import com.ecommerce.main.common.exception.TokenExpiration;
 import com.ecommerce.main.refreshToken.service.impl.RefreshTokenServiceImpl;
 import com.ecommerce.main.user.entity.User;
 import jakarta.transaction.Transactional;
@@ -52,7 +53,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     public  AuthResponse resetPassword(String token, String newPassword) {
         PasswordResetToken resetPassToken = passwordResetTokenRepositoy.findByToken(token).orElseThrow(() -> new RuntimeException("توکن معتبر نیست"));
         if (resetPassToken.isUsed() || resetPassToken.getExpiresAt().isBefore(Instant.now())) {
-            throw new RuntimeException("توکن منقضی شده");
+            throw new TokenExpiration("توکن منقضی شده");
         }
         userService.updatePassword(resetPassToken.getUser(), newPassword);
         resetPassToken.setUsed(true);

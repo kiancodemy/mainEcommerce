@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Map;
 
 @Service
@@ -37,6 +38,15 @@ public class BookServiceImpl implements BookService {
 
 
     @Override
+    public BookResponse findByID(Long id) {
+        Book book = bookRepository.findByID(id).orElseThrow(() -> new UsernameNotFoundException("کتاب پیدا نشد"));
+        BookResponse bookResponse = bookMapper.toBookResponse(book);
+        return bookResponse;
+
+    }
+
+
+    @Override
 
     public Book createBook(CreateBookRequest request) {
         SubCategory subcategory = subCategoryRepository.findById(request.subcategoryId()).orElseThrow(() -> new RuntimeException("زیر گروه موجود نیست"));
@@ -48,10 +58,9 @@ public class BookServiceImpl implements BookService {
         Category category = categoryRepository.findById(request.categoryId()).orElseThrow(() -> new RuntimeException("دسته بندی موجود نیست"));
         Book entity = bookMapper.toCreateEntity(request, category, subcategory);
         return bookRepository.save(entity);
-    }
+    };
 
     @Override
-
     public Book updateBook(UpdateBookRequest request) {
 
         SubCategory subcategory = subCategoryRepository.findById(request.subcategoryId()).orElseThrow(() -> new RuntimeException("زیر گروه موجود نیست"));
@@ -62,7 +71,9 @@ public class BookServiceImpl implements BookService {
         Category category = categoryRepository.findById(request.categoryId()).orElseThrow(() -> new RuntimeException("دسته بندی موجود نیست"));
         Book book = bookRepository.findByIdLocked(request.id()).orElseThrow(() -> new RuntimeException("کتاب موجود نیست"));
         Book entity = bookMapper.toUpdateEntity(book, request, category, subcategory);
-        return bookRepository.save(entity);
+        bookRepository.save(entity);
+
+        return entity;
 
     }
 
@@ -86,29 +97,31 @@ public class BookServiceImpl implements BookService {
             "newest", "createdAt",
             "title", "title");
 
+    /// find  books by filter using specification interface /////
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<BookListItem> search(BookFilter f, int page, int size,
-                                             String sortBy, String direction) {
+    public PageResponse<BookListItem> search(Boolean active, String language ,String sortBy,String SubCategoryName, BigDecimal minPrice, String  categoryName, BigDecimal maxPrice, String  Search, int page, Boolean inStock, String  direction,Integer pages) {
 
-        int safeSize = Math.min(Math.max(size, 1), 50);        // never more than 50
-        int safePage = Math.max(page, 0);
+        int safePage=Math.min(Math.max(page,0),50);
+        System.out.println(sortBy);
 
         String field = SORT_FIELDS.getOrDefault(sortBy, "createdAt");   // only allowed fields
         Sort.Direction dir = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
         Sort sort = Sort.by(dir, field).and(Sort.by(Sort.Direction.ASC, "id"));   // stable order
 
         Specification<Book> spec = Specification.allOf(
-                BookSpecifications.isActive(),
-                BookSpecifications.hasCategory(f.categoryId()),
-                BookSpecifications.hasSubCategory(f.subCategoryId()),
-                BookSpecifications.priceAtLeast(f.minPrice()),
-                BookSpecifications.priceAtMost(f.maxPrice()),
-                BookSpecifications.titleContains(f.search()),
-                BookSpecifications.inStock(f.inStock()),
-                BookSpecifications.hasLanguage(f.language()));
+                BookSpecifications.isActive(active),
+                BookSpecifications.pages(pages),
 
-        Page<Book> result = bookRepository.findAll(spec, PageRequest.of(safePage, safeSize, sort));
+                BookSpecifications.hasCategory(categoryName),
+                BookSpecifications.inStock(inStock),
+                BookSpecifications.hasSubCategory(SubCategoryName),
+                BookSpecifications.hasLanguage(language),
+                BookSpecifications.priceAtLeast(minPrice),
+                BookSpecifications.priceAtMost(maxPrice),
+                BookSpecifications.titleContains(Search));
+
+        Page<Book> result = bookRepository.findAll(spec, PageRequest.of(safePage, 8, sort));
         return PageResponse.from(result.map(bookMapper::toListItem));
     }
 

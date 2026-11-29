@@ -1,11 +1,10 @@
 package com.ecommerce.main.order.repository;
 
+import com.ecommerce.main.book.entity.Book;
+import com.ecommerce.main.order.dto.AllOrderStatus;
 import com.ecommerce.main.order.entity.Order;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import javax.swing.plaf.metal.OceanTheme;
@@ -13,7 +12,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-public interface OrderRepository extends JpaRepository<Order, Long> {
+public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
+
+
+    @Query("SELECT new com.ecommerce.main.order.dto.AllOrderStatus(o.status, COUNT(o)) FROM Order o  group by o.status")
+    List<AllOrderStatus> findAllOrderStatus();
 
     @EntityGraph(attributePaths = {"Items"})
     List<Order> findAllByUserId(Long userId);

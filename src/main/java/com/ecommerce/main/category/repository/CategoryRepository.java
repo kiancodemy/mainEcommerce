@@ -13,7 +13,8 @@ import java.util.Optional;
 public interface CategoryRepository extends JpaRepository<Category, Long > {
     boolean existsByNameIgnoreCase(String name);
 
-    @EntityGraph(attributePaths = "subCategories")
-    List<Category> findAllBy();
+
+    @Query("select distinct c from Category c left join  fetch c.subCategories order by c.createdAt desc")
+    List<Category> findAllWithSubcategory();
 
 }

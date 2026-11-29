@@ -27,9 +27,8 @@ public class AuthController {
     }
 
     @PostMapping("login")
-    public ResponseEntity<ApiResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse> login(@Valid @RequestBody LoginRequest request) throws InterruptedException {
         AuthResponse login = authService.login(request);
-
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, login.refreshToken().toString()).body(new ApiResponse("ورود با موفقیت انجام شد", login.JwtToken()));
     }
 

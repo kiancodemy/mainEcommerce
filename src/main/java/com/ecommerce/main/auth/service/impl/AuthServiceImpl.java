@@ -27,7 +27,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse signup(SignupRequest request) {
-        User newUser = userService.createUser(request.email(), request.password());
+        User newUser = userService.createUser(request);
         CustomUserDetails customUserDetails = new CustomUserDetails(newUser);
         return generateRefreshTokenCookieAndJwtToken(customUserDetails);
     }

@@ -35,7 +35,7 @@ public class FileStorageService {
         }
 
         // 1. make a new name
-        String imagId = UUID.randomUUID() + ".jpg";
+        String imagId = UUID.randomUUID() + ".webp";
 
         // 2. make sure the folder exists: uploads/folder=> for example folder= (book)
         Path folderPath = root.resolve(folder);
@@ -51,7 +51,7 @@ public class FileStorageService {
     // final image url
     public String toPublicUrl(String path,String folder) {
         if (path == null) return null;
-        return publicUrl + "files/" + folder +"/" + path;
+        return publicUrl + "/files/" + folder +"/" + path;
     }
 
     // if size of image is more than 3MB

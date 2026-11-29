@@ -1,5 +1,6 @@
 package com.ecommerce.main.auth.service.impl;
 
+import com.ecommerce.main.auth.dto.SignupRequest;
 import com.ecommerce.main.auth.service.UserService;
 import com.ecommerce.main.common.exception.UserAlreadyExist;
 import com.ecommerce.main.user.entity.User;
@@ -18,12 +19,12 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public User createUser(String email, String passWord) {
-        if (existsByEmail(email)) {
+    public User createUser(SignupRequest request) {
+        if (existsByEmail(request.email())) {
             throw new UserAlreadyExist();
         }
-        String encodedPassword = passwordEncoder.encode(passWord);
-        User newUser = User.builder().email(email).password(encodedPassword).role(Role.USER).build();
+        String encodedPassword = passwordEncoder.encode(request.password());
+        User newUser = User.builder().name( request.name()).lastName( request.lastname()).email( request.email()).password(encodedPassword).role(Role.USER).build();
        return  userRepository.save(newUser);
     }
 

@@ -61,6 +61,7 @@ public class SubCategoryServiceImpl implements SubCategoryService {
         Category category = categoryRepository.findById(request.categoryId()).orElseThrow(() -> new UsernameNotFoundException("دسته انتخابی موجود نیست"));
         SubCategory subCategory = subCategoryRepository.findById(request.id()).orElseThrow(() -> new UsernameNotFoundException("ریز دسته یافت نشد"));
         subCategory.setCategory(category);
+        subCategory.setStatus(request.active());
         subCategory.setName(request.name());
     }
 }

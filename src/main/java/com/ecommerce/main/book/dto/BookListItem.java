@@ -1,8 +1,9 @@
 package com.ecommerce.main.book.dto;
 
 import java.math.BigDecimal;
-
-public record BookListItem(String title,
+/// after filtering the book we get this data ///
+public record BookListItem(Long id,
+                           String title,
 
                            String coverImageUrl,
 
