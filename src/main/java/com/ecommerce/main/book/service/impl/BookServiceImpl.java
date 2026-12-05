@@ -1,6 +1,9 @@
 package com.ecommerce.main.book.service.impl;
 
 import com.ecommerce.main.book.dto.*;
+import com.ecommerce.main.book.dto.latestBook.LatestBookDto;
+import com.ecommerce.main.book.dto.latestBook.LatestBookResponse;
+import com.ecommerce.main.book.dto.latestBook.LatestBooksProjection;
 import com.ecommerce.main.book.entity.Book;
 import com.ecommerce.main.book.mapper.BookMapper;
 import com.ecommerce.main.book.repository.BookRepository;
@@ -24,7 +27,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +50,12 @@ public class BookServiceImpl implements BookService {
 
     }
 
+    @Override
+    /// find and group books base on year of publication ///
+    public List<BookResponseByYear> findByYear() {
+        return bookRepository.findByYear();
+    }
+
 
     @Override
 
@@ -58,7 +69,9 @@ public class BookServiceImpl implements BookService {
         Category category = categoryRepository.findById(request.categoryId()).orElseThrow(() -> new RuntimeException("دسته بندی موجود نیست"));
         Book entity = bookMapper.toCreateEntity(request, category, subcategory);
         return bookRepository.save(entity);
-    };
+    }
+
+    ;
 
     @Override
     public Book updateBook(UpdateBookRequest request) {
@@ -76,6 +89,18 @@ public class BookServiceImpl implements BookService {
         return entity;
 
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    /// get the four  latest book for each actvie category /////
+    public List<LatestBookResponse> latestBookByCategoryId() {
+        List<LatestBooksProjection> latestBooks = bookRepository.latestBookByCategoryId();
+        Map<String, List<LatestBooksProjection>> collect = latestBooks.stream().collect(Collectors.groupingBy(item -> item.getCategoryName()));
+        return collect.entrySet().stream().map(items -> new LatestBookResponse(items.getKey(), items.getValue().stream().map(item -> new LatestBookDto(item.getId(), item.getTitle(), item.getCoverImageUrl(), item.getPrice(), item.getCategoryName())).toList())).toList();
+
+
+    }
+
 
     @Override
     @Transactional
@@ -100,10 +125,10 @@ public class BookServiceImpl implements BookService {
     /// find  books by filter using specification interface /////
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<BookListItem> search(Boolean active, String language ,String sortBy,String SubCategoryName, BigDecimal minPrice, String  categoryName, BigDecimal maxPrice, String  Search, int page, Boolean inStock, String  direction,Integer pages) {
+    public PageResponse<BookListItem> search(Integer publicationYear, Boolean active, String language, String sortBy, String SubCategoryName, BigDecimal minPrice, String categoryName, BigDecimal maxPrice, String Search, int page, Boolean inStock, String direction, Integer pages) {
 
-        int safePage=Math.min(Math.max(page,0),50);
-        System.out.println(sortBy);
+        int safePage = Math.min(Math.max(page, 0), 50);
+
 
         String field = SORT_FIELDS.getOrDefault(sortBy, "createdAt");   // only allowed fields
         Sort.Direction dir = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
@@ -111,6 +136,7 @@ public class BookServiceImpl implements BookService {
 
         Specification<Book> spec = Specification.allOf(
                 BookSpecifications.isActive(active),
+                BookSpecifications.publicationYear(publicationYear),
                 BookSpecifications.pages(pages),
 
                 BookSpecifications.hasCategory(categoryName),

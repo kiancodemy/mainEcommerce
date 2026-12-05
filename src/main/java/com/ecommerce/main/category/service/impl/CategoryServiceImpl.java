@@ -61,6 +61,12 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<AdminCategoryResponse> GetAllActiveCategories() {
+        return categoryMapper.toResponse(categoryRepository.findAllActiveCategories());
+    }
+
+    @Override
 
     public CategoryResponse updateCategoryRequest(UpdateCategoryRequest request) {
         Category category = categoryRepository.findById(request.id()).orElseThrow(() -> new UsernameNotFoundException("ذسته بندی یافت نشد"));

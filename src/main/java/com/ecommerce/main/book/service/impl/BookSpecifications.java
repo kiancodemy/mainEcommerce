@@ -59,5 +59,10 @@ public final class BookSpecifications {
         return (root, query, cb) ->(language == null || language.isBlank()) ?cb.conjunction(): cb.equal(root.get("language"), language);
     }
 
+    public static Specification<Book> publicationYear(Integer publicationYear) {
+
+        return (root, query, cb) ->(publicationYear == null) ?cb.conjunction(): cb.equal(root.get("publicationYear"), publicationYear);
+    }
+
 
 }

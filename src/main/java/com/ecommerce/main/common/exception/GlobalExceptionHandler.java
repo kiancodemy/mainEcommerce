@@ -5,18 +5,37 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.stereotype.Component;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+
+
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<?> handleAccessDenied(AccessDeniedException ex) {
+
+        System.out.println("GLOBAL HANDLER CALLED");
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(new ApiResponse(
+                        "شما اجازه دسترسی به این بخش را ندارید",
+                        null
+                ));
+    }
 
     @ExceptionHandler(OrderNotFoundException.class)
     public ResponseEntity<ApiResponse> handleOrderNotFound(OrderNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(ex.getMessage(), null));
+    }
+    @ExceptionHandler(InvalidFileException.class)
+    public ResponseEntity<ApiResponse> handleOrderNotFound(InvalidFileException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(ex.getMessage(), null));
     }
     @ExceptionHandler(TokenExpiration.class)
@@ -68,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FileStorageException .class)
     public ResponseEntity<ApiResponse> handleValidationErrors(
-            FileStorageException  ex) {
+            FileStorageException ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse(ex.getMessage(), null));
     }
 

@@ -51,7 +51,7 @@ public class AdminBookController {
 
     @Operation(summary = "upload image for book ")
     @PostMapping("/uploadImage/{id}")
-    public ResponseEntity<ApiResponse> uploadImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) throws IOException {
+    public ResponseEntity<ApiResponse> uploadImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
 
         String url = bookService.uploadImage(file, id);
         return ResponseEntity.ok().body(new ApiResponse("با موفقیت ذخیره شد", url));

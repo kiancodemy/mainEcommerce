@@ -15,6 +15,7 @@ public interface CategoryService {
     CategoryResponse activateCategory(Long  id);
 
     List<AdminCategoryResponse> GetAllCategories();
+    List<AdminCategoryResponse> GetAllActiveCategories();
 
     CategoryResponse updateCategoryRequest(UpdateCategoryRequest request);
 
