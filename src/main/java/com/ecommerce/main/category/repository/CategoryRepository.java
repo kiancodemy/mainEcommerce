@@ -8,8 +8,11 @@ import java.util.List;
 
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
+
+    /// tested ///
     boolean existsByNameIgnoreCase(String name);
 
+    /// tested ///
     @Query("""
                 SELECT DISTINCT c
                 FROM Category c
@@ -19,8 +22,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     @Query(""" 
             select distinct c 
-            from Category c left join  
-            fetch c.subCategories order by c.createdAt desc """)
+            from Category c left join fetch c.subCategories order by c.createdAt desc """)
+
     List<Category> findAllWithSubcategory();
 
 }

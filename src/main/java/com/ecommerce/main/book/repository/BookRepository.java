@@ -18,20 +18,22 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
     @Query("SELECT s from Book s WHERE s.id=?1 AND s.status=true")
     Optional<Book> findByIdAndStatusTrue(Integer id);
 
-
+    /// tested///
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Book b WHERE b.id=?1")
     Optional<Book> findByIdLocked(Long id);
 
+
+    /// tested///
     @Query("SELECT distinct b FROM Book b LEFT JOIN FETCH b.category LEFT JOIN FETCH b.subCategory WHERE b.id = :id")
     Optional<Book> findByID(@Param("id") Long id);
 
 
+
+    /// tested ///
     @Query("""
-                 SELECT new com.ecommerce.main.book.dto.BookResponseByYear(b.publicationYear,count(b),sum(count(b)) over())
+                SELECT new com.ecommerce.main.book.dto.BookResponseByYear(b.publicationYear,count(b),sum(count(b)) over())
                   FROM Book b GROUP BY b.publicationYear order by b.publicationYear asc 
-            
-            
             """)
     List<BookResponseByYear> findByYear();
 

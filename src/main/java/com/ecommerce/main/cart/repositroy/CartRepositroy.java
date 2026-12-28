@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface CartRepositroy extends JpaRepository<Cart, Long> {
 
+    /// tested ///
     @EntityGraph(attributePaths = {"user","items", "items.book"})
     Optional<Cart> findByUserId(Long  userId);
 }

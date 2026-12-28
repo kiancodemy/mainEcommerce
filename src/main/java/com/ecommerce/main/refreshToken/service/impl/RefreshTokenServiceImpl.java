@@ -10,6 +10,7 @@ import com.ecommerce.main.refreshToken.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,9 +29,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private static final String REFRESH_PATH = "/api/v1/auth";
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
+    private final Environment environment;
 
-    @Value("${spring.profiles.active}")
-    private String activeProfile;
 
 
     @Override
@@ -74,7 +74,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     public ResponseCookie generateRefreshTokenCookie(String token) {
         return ResponseCookie.from("refreshToken", token)
                 .httpOnly(true)
-                .secure(!activeProfile.equals("dev"))
+                .secure(!environment.matchesProfiles("dev"))
                 .sameSite("Strict")
                 .path(REFRESH_PATH)
                 .maxAge(REFRESH_TTL)
@@ -86,7 +86,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         refreshTokenRepository.delete(refreshToken);
         return ResponseCookie.from("refreshToken", "")
                 .httpOnly(true)
-                .secure(!activeProfile.equals("dev"))
+                .secure(!environment.matchesProfiles("dev"))
                 .sameSite("Strict")
                 .path(REFRESH_PATH)
                 .maxAge(Duration.ZERO)

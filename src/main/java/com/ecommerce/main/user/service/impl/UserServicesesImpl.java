@@ -7,8 +7,11 @@ import com.ecommerce.main.user.entity.User;
 import com.ecommerce.main.user.repository.UserRepository;
 import com.ecommerce.main.user.service.UserServices;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
@@ -18,12 +21,14 @@ public class UserServicesesImpl implements UserServices {
 
     @Override
     @Transactional
-    public User updateUser(CustomUserDetails userDetails , UpdateUserRequest request) {
-        boolean b = userRepository.existsByEmail(request.email());
-        if(b){
-            throw new ResourceNotFoundException("لظفا ایمیل دیگری امتخواب کنید");
-
+    public User updateUser(CustomUserDetails userDetails, UpdateUserRequest request) {
+        Optional<User> byEmail = userRepository.findByEmail(request.email());
+        if (byEmail.isPresent()) {
+            if (!byEmail.get().getId().equals(userDetails.getId())) {
+                throw new UsernameNotFoundException("ایمیل متعلق به فرد دیگری است");
+            }
         }
+
         User user = userRepository.findById(userDetails.getId()).orElseThrow(() -> new ResourceNotFoundException("کاربر موجود نیست"));
         user.setEmail(request.email());
         user.setLastName(request.lastName());
