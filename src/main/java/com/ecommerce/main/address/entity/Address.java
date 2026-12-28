@@ -38,7 +38,7 @@ public class Address extends BaseEntity {
     @Column(nullable = false, length = 11)
     private String staticNumber;
 
-    @Column(length = 500)
+    @Column(length = 500,nullable = false)
     private String description;
 
 }

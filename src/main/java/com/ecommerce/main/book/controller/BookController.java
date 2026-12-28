@@ -40,7 +40,7 @@ public class BookController {
                                               @RequestParam(required = false) BigDecimal maxPrice,
                                               @RequestParam(required = false) String Search,
                                               @RequestParam(defaultValue = "0") Integer page, @RequestParam(required = false) Boolean inStock,
-                                              @RequestParam(required = false) Boolean active,
+                                              @RequestParam(defaultValue = "true") Boolean active,
                                               @RequestParam(defaultValue = "price") String sortBy,
                                               @RequestParam(required = false) String language,
                                               @RequestParam(required = false) Integer publicationYear,

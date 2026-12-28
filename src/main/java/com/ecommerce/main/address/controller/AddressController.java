@@ -18,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/address")
-@Tag(name="address controller")
+@Tag(name = "address controller")
 @PreAuthorize("hasAnyRole('USER','ADMIN')")
 @RequiredArgsConstructor
 public class AddressController {
@@ -46,7 +46,7 @@ public class AddressController {
     public ResponseEntity<ApiResponse> create(@AuthenticationPrincipal(expression = "id") Long userId,
                                               @Valid @RequestBody AddressRequest request) {
         AddressResponse updatedAddress = service.create(userId, request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse("success", updatedAddress));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse("ادرس جديد ايجاد شد", updatedAddress));
     }
 
     @Operation(summary = "update address")
@@ -55,16 +55,16 @@ public class AddressController {
                                               @PathVariable Long id,
                                               @Valid @RequestBody AddressRequest request) {
         AddressResponse update = service.update(userId, id, request);
-        return ResponseEntity.ok().body(new ApiResponse("success", update));
+        return ResponseEntity.ok().body(new ApiResponse("به روز رساني شد", update));
 
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "delet address")
+    @Operation(summary = "delete address")
     public ResponseEntity<ApiResponse> delete(@AuthenticationPrincipal(expression = "id") Long userId,
                                               @PathVariable Long id) {
         service.delete(userId, id);
-        return ResponseEntity.ok().body(new ApiResponse("success", null));
+        return ResponseEntity.ok().body(new ApiResponse("حزف شد", null));
 
     }
 }

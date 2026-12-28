@@ -15,6 +15,7 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 
 
 
+    @Query("select a from Address a where a.userId=?1 order by a.createdAt desc")
     List<Address> findByUserIdOrderByCreatedAtDesc(Long userId);
 
     Optional<Address> findByIdAndUserId(Long id, Long userId);

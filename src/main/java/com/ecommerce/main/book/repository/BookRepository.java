@@ -28,10 +28,8 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
 
 
     @Query("""
-                 SELECT new com.ecommerce.main.book.dto.BookResponseByYear(b.publicationYear,count(b),sum(count(b)) over())
+                SELECT new com.ecommerce.main.book.dto.BookResponseByYear(b.publicationYear,count(b),sum(count(b)) over())
                   FROM Book b GROUP BY b.publicationYear order by b.publicationYear asc 
-            
-            
             """)
     List<BookResponseByYear> findByYear();
 
