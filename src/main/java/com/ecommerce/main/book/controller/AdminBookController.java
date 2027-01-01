@@ -32,20 +32,18 @@ public class AdminBookController {
     @PostMapping
     @Operation(summary = "create new book ")
     public ResponseEntity<ApiResponse> createNewBook(@Valid @RequestBody CreateBookRequest request) {
-        Book book = bookService.createBook(request);
-        AdminBookResponse adminResponse = bookMapper.toAdminResponse(book);
+        BookResponse book = bookService.createBook(request);
 
-        return ResponseEntity.ok().body(new ApiResponse("محصول جدید ایجاد شد", adminResponse));
+        return ResponseEntity.ok().body(new ApiResponse("محصول جدید ایجاد شد", book));
 
     }
 
     @PutMapping
     @Operation(summary = "update book")
     public ResponseEntity<ApiResponse> updateBook(@Valid @RequestBody UpdateBookRequest request) {
-        Book book = bookService.updateBook(request);
-        BookResponse bookResponse = bookMapper.toBookResponse(book);
+        BookResponse book = bookService.updateBook(request);
 
-        return ResponseEntity.ok().body(new ApiResponse("محصول به روز رسانی شد ایجاد شد",bookResponse));
+        return ResponseEntity.ok().body(new ApiResponse("محصول به روز رسانی شد ایجاد شد",book));
 
     }
 

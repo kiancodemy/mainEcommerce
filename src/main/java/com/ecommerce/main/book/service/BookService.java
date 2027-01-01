@@ -11,8 +11,8 @@ import java.util.List;
 public interface BookService {
     BookResponse findByID(Long id);
     List<BookResponseByYear> findByYear();
-    Book createBook(CreateBookRequest request);
-    Book updateBook( UpdateBookRequest request);
+    BookResponse createBook(CreateBookRequest request);
+    BookResponse updateBook( UpdateBookRequest request);
     List<LatestBookResponse> latestBookByCategoryId();
     String uploadImage(MultipartFile file,Long  id);
     PageResponse<BookListItem> search(Integer publicationYear,Boolean active,String language ,String sortBy,String SubCategoryName, BigDecimal minPrice, String  categoryName, BigDecimal maxPrice, String  Search, int page, Boolean inStock, String  direction,Integer pages);

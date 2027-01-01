@@ -1,5 +1,4 @@
 package com.ecommerce.main.refreshToken.repository;
-
 import com.ecommerce.main.config.PostgresTestConfiguration;
 import com.ecommerce.main.refreshToken.entity.RefreshToken;
 import com.ecommerce.main.user.dto.Role;

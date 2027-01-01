@@ -16,6 +16,8 @@ import com.ecommerce.main.subcategory.entity.SubCategory;
 import com.ecommerce.main.subcategory.repository.SubCategoryRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -43,6 +45,7 @@ public class BookServiceImpl implements BookService {
 
 
     @Override
+    @Cacheable(value = "product",key = "#id")
     public BookResponse findByID(Long id) {
         Book book = bookRepository.findByID(id).orElseThrow(() -> new UsernameNotFoundException("کتاب پیدا نشد"));
         BookResponse bookResponse = bookMapper.toBookResponse(book);
@@ -58,8 +61,7 @@ public class BookServiceImpl implements BookService {
 
 
     @Override
-
-    public Book createBook(CreateBookRequest request) {
+    public BookResponse createBook(CreateBookRequest request) {
         SubCategory subcategory = subCategoryRepository.findById(request.subcategoryId()).orElseThrow(() -> new RuntimeException("زیر گروه موجود نیست"));
 
         if (!subcategory.getCategory().getId().equals(request.categoryId())) {
@@ -68,13 +70,12 @@ public class BookServiceImpl implements BookService {
 
         Category category = categoryRepository.findById(request.categoryId()).orElseThrow(() -> new RuntimeException("دسته بندی موجود نیست"));
         Book entity = bookMapper.toCreateEntity(request, category, subcategory);
-        return bookRepository.save(entity);
-    }
-
-    ;
+        return bookMapper.toBookResponse(bookRepository.save(entity));
+    };
 
     @Override
-    public Book updateBook(UpdateBookRequest request) {
+    @CachePut(value="product",key = "#result.id")
+    public BookResponse updateBook(UpdateBookRequest request) {
 
         SubCategory subcategory = subCategoryRepository.findById(request.subcategoryId()).orElseThrow(() -> new RuntimeException("زیر گروه موجود نیست"));
 
@@ -85,8 +86,7 @@ public class BookServiceImpl implements BookService {
         Book book = bookRepository.findByIdLocked(request.id()).orElseThrow(() -> new RuntimeException("کتاب موجود نیست"));
         Book entity = bookMapper.toUpdateEntity(book, request, category, subcategory);
         bookRepository.save(entity);
-
-        return entity;
+        return bookMapper.toBookResponse(entity);
 
     }
 

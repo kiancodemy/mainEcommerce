@@ -1,6 +1,5 @@
 package com.ecommerce.main.user.repository;
 
-import com.ecommerce.main.config.PostgresTestConfiguration;
 import com.ecommerce.main.user.dto.Role;
 import com.ecommerce.main.user.entity.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,16 +7,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
-import java.util.Optional;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestDatabase(
         replace = AutoConfigureTestDatabase.Replace.NONE)
 @DataJpaTest
-@Import(PostgresTestConfiguration.class)
+@ActiveProfiles("dev")
+////@Import(PostgresTestConfiguration.class)
 class UserRepositoryTest {
     @Autowired
     private UserRepository userRepository;
@@ -26,7 +25,7 @@ class UserRepositoryTest {
 
     @BeforeEach
     public void setup() {
-        User user = User.builder().name("a").email("a@gmail.com").role(Role.USER).password("12345678").build();
+        User user = User.builder().name("a").lastName("bb").email("a@gmail.com").role(Role.USER).password("12345678").build();
         newUseruser=userRepository.save(user);
     }
 
@@ -43,5 +42,6 @@ class UserRepositoryTest {
         boolean byEmail = userRepository.existsByEmail(newUseruser.getEmail());
         assertThat(byEmail).isTrue();
 
-    }
+    };
+
 }
